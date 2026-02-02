@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+    <link rel="stylesheet" href="keskejdinkstyleshit.css">
+    <title>PeerJS Simple Chat</title>
+</head>
+<body>
+<h2>PeerJS Simple Chat</h2>
+
+<div class="chat-boxes-btns">
+    <p class="your-id">Your ID:</p> <span id="my-id">...</span><br>
+    <input id="connect-id" placeholder="Peer ID to connect">
+    <button id="connect-btn">Connect</button>
+</div>
+
+<div>
+    <input id="msg" placeholder="Message">
+    <button id="send-btn">Send</button>
+</div>
+
+<div id="chat"></div>
+
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script>
+    const peer = new Peer();  // create PeerJS peer
+
+    // Once we have our ID, show it
+    peer.on('open', id => {
+        document.getElementById('my-id').textContent = id;
+        console.log('My peer id:', id);
+    });
+
+    let conn;
+
+    // Connect button
+    document.getElementById('connect-btn').onclick = () => {
+        const otherId = document.getElementById('connect-id').value;
+        conn = peer.connect(otherId);  // connect to the other peer
+        setupConn();
+    };
+
+    // Receive inbound connections
+    peer.on('connection', c => {
+        conn = c;
+        setupConn();
+    });
+
+    function setupConn() {
+        conn.on('open', () => {
+            console.log('Connected to', conn.peer);
+        });
+        conn.on('data', data => {
+            document.getElementById('chat').innerHTML += `<div><b>${conn.peer}:</b> ${data}</div>`;
+        });
+    }
+
+    // Send message
+    document.getElementById('send-btn').onclick = () => {
+        const msg = document.getElementById('msg').value;
+        if (conn && conn.open) {
+            conn.send(msg);
+            document.getElementById('chat').innerHTML += `<div><b>Me:</b> ${msg}</div>`;
+        }
+    };
+</script>
+</body>
+</html>
